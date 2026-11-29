@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Authenticator</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="setup-key.js" defer></script>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-mark" aria-hidden="true"><span class="icon-lock"></span></div>
+    <div>
+      <h1>Authenticator</h1>
+      <p>Two-step verification</p>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" class="status" role="status" hidden></p>
+    <span id="announcement" class="sr-only" role="status"></span>
+
+    <section aria-labelledby="account-heading">
+      <div id="countdown" class="countdown" hidden>
+        <div class="countdown-label">
+          <label for="progress">Codes refresh in</label>
+          <span id="timer"></span>
+        </div>
+        <progress id="progress" max="30" value="30"></progress>
+      </div>
+
+      <div class="section-heading">
+        <h2 id="account-heading">Accounts</h2>
+        <div class="account-actions">
+          <button id="open-scanner" class="button button-secondary button-small" type="button" aria-describedby="scan-hint" hidden>
+            Scan QR
+          </button>
+          <button id="add-key" class="button button-primary button-small" type="button" hidden>
+            <span class="icon-plus" aria-hidden="true"></span> Add key
+          </button>
+        </div>
+      </div>
+
+      <p id="scan-hint" hidden>Drag around the QR code on the page. The visible tab is captured locally, and only your selection is decoded.</p>
+      <p id="loading" class="loading">Loading keys…</p>
+      <input id="account-search" type="search" aria-label="Search accounts by name"
+             placeholder="Search accounts by name" aria-controls="accounts"
+             autocomplete="off" spellcheck="false" hidden>
+      <p id="search-result" role="status"></p>
+      <div id="empty" class="empty" hidden>
+        <div class="empty-mark" aria-hidden="true"><span class="icon-lock"></span></div>
+        <h3>Add your first key</h3>
+        <p>Use the setup key from a service’s two-step verification settings to generate sign-in codes.</p>
+        <button id="add-first-key" class="button button-primary" type="button">
+          <span class="icon-plus" aria-hidden="true"></span> Add key
+        </button>
+      </div>
+      <ul id="accounts" class="accounts" aria-label="Saved keys"></ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="icon-lock" aria-hidden="true"></span>
+    <span id="privacy-note">Keys are stored on this device</span>
+  </footer>
+
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="setup" novalidate>
+      <h2 id="add-title">Add an authenticator key</h2>
+      <p id="add-description" class="dialog-description"></p>
+      <label for="name">Key name</label>
+      <input id="name" type="text" maxlength="64" placeholder="e.g. Personal email"
+             autocomplete="off" spellcheck="false" required autofocus>
+      <label for="secret">Setup key</label>
+      <input id="secret" type="password" placeholder="Enter your Base32 key"
+             autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="cancel-add" class="button button-secondary" type="button">Cancel</button>
+        <button id="save-key" class="button button-primary" type="submit">Save key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="remove-dialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+    <h2 id="remove-title">Remove this key?</h2>
+    <p id="remove-description" class="dialog-description">
+      This device will stop generating codes for <strong id="remove-name" dir="auto"></strong>.
+    </p>
+    <p id="remove-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="cancel-remove" class="button button-secondary" type="button" autofocus>Cancel</button>
+      <button id="confirm-remove" class="button button-danger" type="button">Remove key</button>
+    </div>
+  </dialog>
+
+  <template id="account-template">
+    <li class="account">
+      <div class="account-header">
+        <span class="account-mark" aria-hidden="true"></span>
+        <h3 class="account-name" dir="auto"></h3>
+        <button class="icon-button remove-key" type="button" title="Remove key">
+          <span class="icon-trash" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="account-code">
+        <span class="code" dir="ltr">••• •••</span>
+        <button class="button copy-code" type="button" disabled>
+          <span class="icon-copy" aria-hidden="true"></span><span class="copy-label">Copy</span>
+        </button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
